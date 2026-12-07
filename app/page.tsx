@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useCurrentUser, useSocket } from "./SocketProvider";
+import { saveSession } from "./session";
 
 const DEFAULT_AVATAR_COLOR = "#000000";
 const DEFAULT_USER_LOCATION = { x: 0, y: 0 };
@@ -30,6 +31,8 @@ export default function Home() {
       avatarColor?: string;
       location?: { x: number; y: number };
       personId?: number | null;
+      sessionId?: string;
+      checkinPending?: boolean;
       message?: string;
     }) => {
       if (loginTimeoutRef.current) {
@@ -42,8 +45,10 @@ export default function Home() {
         avatarColor: payload.avatarColor ?? avatarColor ?? DEFAULT_AVATAR_COLOR,
         location: payload.location ?? DEFAULT_USER_LOCATION,
         personId: payload.personId ?? null,
+        checkinPending: payload.checkinPending ?? false,
       };
 
+      if (payload.sessionId) saveSession(payload.sessionId);
       setCurrentUser(nextUser);
       setIsSubmitting(false);
       setIsRedirectingToMap(true);

@@ -12,6 +12,7 @@ import {
 import { io, type Socket } from "socket.io-client";
 import { BACKEND_URL } from "./backend-url";
 import type { CurrentUser } from "./backend-contracts";
+import { clearSession, loadSession } from "./session";
 
 export type { CurrentUser } from "./backend-contracts";
 
@@ -35,6 +36,20 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onConnect = () => {
       console.log("Socket connected:", socket.id);
+      // A new connection after a screen lock or network change: get the login back
+      const sessionId = loadSession();
+      if (sessionId) socket.emit("session:resume", { sessionId });
+    };
+
+    const onSessionResumed = (user: CurrentUser) => {
+      console.log("Session resumed for", user.username);
+      setCurrentUser(user);
+    };
+
+    const onSessionExpired = () => {
+      console.log("Session expired; log in again");
+      clearSession();
+      setCurrentUser(null);
     };
 
     const onConnectError = (error: Error) => {
@@ -48,8 +63,12 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     socket.on("connect", onConnect);
     socket.on("connect_error", onConnectError);
     socket.on("disconnect", onDisconnect);
+    socket.on("session:resumed", onSessionResumed);
+    socket.on("session:expired", onSessionExpired);
 
     return () => {
+      socket.off("session:resumed", onSessionResumed);
+      socket.off("session:expired", onSessionExpired);
       socket.off("connect", onConnect);
       socket.off("connect_error", onConnectError);
       socket.off("disconnect", onDisconnect);

@@ -6,10 +6,12 @@ import type {
   BackendMap,
   BackendState,
   CheckinError,
+  CheckinProgress,
   PersonId,
 } from "../backend-contracts";
 import { BACKEND_URL } from "../backend-url";
 import { useCurrentUser, useSocket } from "../SocketProvider";
+import { clearSession } from "../session";
 import MapVisualization from "./MapVisualization";
 import TemporaryMovementForm from "./TemporaryMovementForm";
 import TemporarySensorForm from "./TemporarySensorForm";
@@ -28,6 +30,12 @@ export default function MapPage() {
   );
   const [checkinMessage, setCheckinMessage] = useState<string | null>(null);
   const [isCheckingIn, setIsCheckingIn] = useState(false);
+  // Check-in spot: instructions while the user walks to the spot and stands still
+  const [spotProgress, setSpotProgress] = useState<CheckinProgress | null>(() =>
+    currentUser?.checkinPending
+      ? { step: "walk", secondsLeft: 0, message: "Walk to the marked spot and stand still." }
+      : null,
+  );
   const currentUsername = currentUser?.username;
 
   useEffect(() => {
@@ -105,12 +113,14 @@ export default function MapPage() {
     const handleCheckinSuccess = ({ personId }: { personId: PersonId }) => {
       setIsCheckingIn(false);
       setCheckinMessage(null);
+      setSpotProgress(null);
       setCurrentUser((previousUser) =>
         previousUser ? { ...previousUser, personId } : previousUser,
       );
     };
     const handleCheckinError = (payload: CheckinError) => {
       setIsCheckingIn(false);
+      setSpotProgress(null);
       setCheckinMessage(payload.message);
     };
     const handleCheckinLost = (payload: { message: string }) => {
@@ -123,6 +133,12 @@ export default function MapPage() {
     socket.on("state:update", handleStateUpdate);
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
+    const handleCheckinProgress = (payload: CheckinProgress) => {
+      setCheckinMessage(null);
+      setSpotProgress(payload);
+    };
+
+    socket.on("checkin:progress", handleCheckinProgress);
     socket.on("checkin:success", handleCheckinSuccess);
     socket.on("checkin:error", handleCheckinError);
     socket.on("checkin:lost", handleCheckinLost);
@@ -131,6 +147,7 @@ export default function MapPage() {
       socket.off("state:update", handleStateUpdate);
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
+      socket.off("checkin:progress", handleCheckinProgress);
       socket.off("checkin:success", handleCheckinSuccess);
       socket.off("checkin:error", handleCheckinError);
       socket.off("checkin:lost", handleCheckinLost);
@@ -145,6 +162,7 @@ export default function MapPage() {
 
   const handleLogout = () => {
     setIsLoggingOut(true);
+    clearSession();
 
     if (socket.connected) {
       socket.emit("logout");
@@ -242,6 +260,20 @@ export default function MapPage() {
                   Checked in: the camera follows you as person{" "}
                   {currentUser.personId}.
                 </p>
+              ) : spotProgress ? (
+                <div
+                  className="rounded-(--rounded-corners) border-2 border-blue-500 bg-blue-50 p-4 text-center"
+                  role="status"
+                >
+                  <p className="text-lg font-semibold text-blue-900">
+                    {spotProgress.message}
+                  </p>
+                  {spotProgress.step === "hold" ? (
+                    <p className="mt-1 text-4xl font-bold text-blue-700">
+                      {spotProgress.secondsLeft}
+                    </p>
+                  ) : null}
+                </div>
               ) : (
                 <>
                   <p className="text-sm text-amber-700">

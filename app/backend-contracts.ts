@@ -12,6 +12,15 @@ export type CurrentUser = {
   location: UserLocation;
   // Camera person bound at check-in; null once the camera loses them (= Anonymous)
   personId?: PersonId | null;
+  // Logged in at the door, still has to stand still on the check-in spot
+  checkinPending?: boolean;
+};
+
+// Check-in spot: how the stand-still step is going
+export type CheckinProgress = {
+  step: "walk" | "hold" | "alone";
+  secondsLeft: number;
+  message: string;
 };
 
 export type MovementEvent = {
@@ -66,7 +75,9 @@ export type CheckinError = {
     | "empty"
     | "several"
     | "person_taken"
-    | "not_logged_in";
+    | "not_logged_in"
+    | "spot_timeout"
+    | "spot_busy";
 };
 
 export type BackendMap = {
