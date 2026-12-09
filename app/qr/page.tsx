@@ -4,8 +4,8 @@ import QRCode from "qrcode";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 // Put this page on a screen next to the check-in zone. Phones on the same
-// Wi-Fi scan the codes to open the login page or the decline page. Nothing is
-// published: the codes point to this computer's network address. Opened here
+// Wi-Fi scan the code to open the login page. Nothing is
+// published: the code points to this computer's network address. Opened here
 // as "localhost", the page asks the app for that address (/api/lan-address),
 // because "localhost" on a phone is the phone itself. NEXT_PUBLIC_APP_URL
 // overrides it.
@@ -109,25 +109,14 @@ export default function QrPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center p-4">
-      <div className="w-full max-w-2xl rounded-(--rounded-corners) p-5 shadow-lg">
-        <div className="grid gap-6 sm:grid-cols-2">
-          <section className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-xl font-semibold">Check in</h1>
-            <p className="text-sm text-gray-600">
-              Stand alone in the marked check-in zone and scan to log in.
-            </p>
-            {appUrl ? <QrCode url={`${appUrl}/`} label="Log in" /> : null}
-          </section>
-          <section className="flex flex-col items-center gap-2 text-center">
-            <h2 className="text-xl font-semibold">Don&apos;t want to be filmed?</h2>
-            <p className="text-sm text-gray-600">
-              Scan to turn every camera off. No login needed.
-            </p>
-            {appUrl ? (
-              <QrCode url={`${appUrl}/decline`} label="Turn cameras off" />
-            ) : null}
-          </section>
-        </div>
+      <div className="w-full max-w-sm rounded-(--rounded-corners) p-5 shadow-lg">
+        <section className="flex flex-col items-center gap-2 text-center">
+          <h1 className="text-xl font-semibold">Check in</h1>
+          <p className="text-sm text-gray-600">
+            Stand alone in the marked check-in zone and scan to log in.
+          </p>
+          {appUrl ? <QrCode url={`${appUrl}/`} label="Log in" /> : null}
+        </section>
 
         {isLocalhost && (lookupFailed || editedUrl !== null) ? (
           <p className="mt-4 text-center text-xs text-amber-700" role="status">

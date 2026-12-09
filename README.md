@@ -28,8 +28,8 @@ the login to the one person the camera sees in the zone (see the backend's
 
 - `/` login page. Shows the backend's message if check-in fails, e.g.
   "Step into the check-in zone alone".
-- `/qr` two QR codes for a screen next to the check-in zone: one opens the
-  login page, one opens the decline page. See "Phones" below.
+- `/qr` a QR code for a screen next to the check-in zone that opens the
+  login page. See "Phones" below.
 - `/map` draws the people the camera sees: checked-in people by name, everyone
   else as "Anonymous". If the camera loses a user they see a "Check in again" button.
 
@@ -47,7 +47,7 @@ The app is never published: it runs on this computer, and phones on the
 
 1. Run the backend (port 3001) and `npm run dev` here.
 2. Open `http://localhost:3000/qr` on this computer (e.g. on a screen next to
-   the check-in zone). The QR codes automatically use this computer's network
+   the check-in zone). The QR code automatically use this computer's network
    address (from `/api/lan-address`), e.g. `http://192.168.1.20:3000`.
 3. Phones scan the code, log in and see the map.
 
