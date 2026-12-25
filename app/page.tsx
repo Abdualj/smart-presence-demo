@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useCurrentUser, useSocket } from "./SocketProvider";
 import { saveSession } from "./session";
+import { DEMO } from "./demo/config";
 
 const DEFAULT_AVATAR_COLOR = "#000000";
 const DEFAULT_USER_LOCATION = { x: 0, y: 0 };
@@ -23,6 +24,8 @@ export default function Home() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRedirectingToMap, setIsRedirectingToMap] = useState(false);
+  // Demo: stands in for walking up to the door camera
+  const [isAtDoor, setIsAtDoor] = useState(false);
   const loginTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -69,6 +72,7 @@ export default function Home() {
         payload.message ?? payload.error ?? "Login failed. Please try again.",
       );
       setIsSubmitting(false);
+      setIsAtDoor(false);
     };
 
     socket.on("login:success", handleLoginSuccess);
@@ -130,10 +134,32 @@ export default function Home() {
   return (
     <main className="min-h-screen flex items-center justify-center">
       <div className="shadow-lg w-fit mx-auto p-5 rounded-(--rounded-corners)">
-        <p className="mb-3 max-w-xs text-sm text-gray-600">
-          Stand alone in the marked check-in zone, then log in. The camera
-          links your name to you; it never sees your name.
-        </p>
+        {DEMO ? (
+          <div className="mb-3 max-w-xs text-sm text-gray-600">
+            <p>
+              Step up to the door camera, then log in. After that you walk to
+              the check-in spot and stand still, and the room camera links your
+              name to you. It never sees your name.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setIsAtDoor(true);
+                setErrorMessage("");
+                socket.emit("demo:at-door");
+              }}
+              disabled={isAtDoor}
+              className="mt-2 w-full rounded-(--rounded-corners) border-2 border-amber-600 p-2 font-medium text-amber-900 hover:bg-amber-50 cursor-pointer disabled:cursor-default disabled:border-green-600 disabled:bg-green-50 disabled:text-green-800"
+            >
+              {isAtDoor ? "The door camera sees you" : "I'm at the door"}
+            </button>
+          </div>
+        ) : (
+          <p className="mb-3 max-w-xs text-sm text-gray-600">
+            Stand alone in the marked check-in zone, then log in. The camera
+            links your name to you; it never sees your name.
+          </p>
+        )}
         <form onSubmit={handleSubmit} className="flex flex-col gap-0.5">
           <section className="flex flex-col mb-2">
             <label htmlFor="username">
@@ -176,10 +202,6 @@ export default function Home() {
           </button>
         </form>
         <p className="mt-3 text-center text-xs text-gray-500">
-          <Link href="/qr" className="underline">
-            Show QR codes
-          </Link>
-          {" · "}
           <Link href="/decline" className="underline">
             I don&apos;t want to be filmed
           </Link>

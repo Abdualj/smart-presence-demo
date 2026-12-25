@@ -10,6 +10,9 @@ type MapVisualizationProps = {
   users: CurrentUser[];
   presences?: AnonymousPresence[];
   people?: Person[];
+  // Demo: the check-in spot and the door are drawn so the visitor knows where to go
+  checkinSpot?: [number, number][];
+  door?: { x: number; y: number };
 };
 
 const ANONYMOUS_COLOR = "#1f2937";
@@ -39,6 +42,8 @@ export default function MapVisualization({
   users,
   presences = [],
   people = [],
+  checkinSpot,
+  door,
 }: MapVisualizationProps) {
   // Camera people: checked-in people by name, everyone else as "Anonymous".
   // When people are available they replace the per-zone detections below,
@@ -116,7 +121,44 @@ export default function MapVisualization({
             />
           );
         })}
+        {checkinSpot ? (
+          <polygon
+            points={checkinSpot.map(([x, y]) => `${x},${y}`).join(" ")}
+            fill="#2563eb"
+            fillOpacity="0.15"
+            stroke="#2563eb"
+            strokeWidth="2"
+            strokeDasharray="6 4"
+            vectorEffect="non-scaling-stroke"
+          />
+        ) : null}
+        {door ? (
+          <rect x={door.x - 30} y={door.y - 6} width="60" height="12" fill="#92400e" />
+        ) : null}
       </svg>
+
+      {checkinSpot ? (
+        <span
+          className="absolute -translate-x-1/2 rounded-sm bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+          style={{
+            left: `${(checkinSpot.reduce((s, [x]) => s + x, 0) / checkinSpot.length / map.width) * 100}%`,
+            top: `${(Math.min(...checkinSpot.map(([, y]) => y)) / map.height) * 100 - 5}%`,
+          }}
+        >
+          Check-in spot
+        </span>
+      ) : null}
+      {door ? (
+        <span
+          className="absolute -translate-x-1/2 rounded-sm bg-amber-800 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+          style={{
+            left: `${(door.x / map.width) * 100}%`,
+            top: `${(door.y / map.height) * 100 - 7}%`,
+          }}
+        >
+          Door
+        </span>
+      ) : null}
 
       {map.zones.map((zone) => {
         const center = getZoneCenter(zone.polygon);

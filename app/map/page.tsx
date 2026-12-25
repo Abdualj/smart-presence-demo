@@ -9,7 +9,9 @@ import type {
   CheckinProgress,
   PersonId,
 } from "../backend-contracts";
-import { BACKEND_URL } from "../backend-url";
+import { backendFetch } from "../backend-fetch";
+import { DEMO } from "../demo/config";
+import { CHECKIN_SPOT, DOOR } from "../demo/demo-map";
 import { useCurrentUser, useSocket } from "../SocketProvider";
 import { clearSession } from "../session";
 import MapVisualization from "./MapVisualization";
@@ -41,7 +43,7 @@ export default function MapPage() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(`${BACKEND_URL}/api/map`, { signal: controller.signal })
+    backendFetch("/api/map", { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) {
           throw new Error(`Map request failed (${response.status})`);
@@ -204,7 +206,7 @@ export default function MapPage() {
           <div>
             <h1 className="text-2xl font-semibold">Map</h1>
             <p className="text-sm text-gray-500" role="status">
-              Backend: {socketStatus}
+              Backend: {DEMO ? "simulated in your browser" : socketStatus}
             </p>
           </div>
           <button
@@ -240,6 +242,8 @@ export default function MapPage() {
               }
               presences={backendState?.anonymousPresences}
               people={backendState?.people}
+              checkinSpot={DEMO ? CHECKIN_SPOT : undefined}
+              door={DEMO ? DOOR : undefined}
             />
           ) : null}
         </section>
@@ -298,8 +302,13 @@ export default function MapPage() {
           ) : null}
         </section>
 
-        <TemporaryMovementForm />
-        <TemporarySensorForm />
+        {/* Developer tools for the real backend; not part of the demo */}
+        {DEMO ? null : (
+          <>
+            <TemporaryMovementForm />
+            <TemporarySensorForm />
+          </>
+        )}
 
         <section
           className="rounded-(--rounded-corners) border border-gray-300 p-4"

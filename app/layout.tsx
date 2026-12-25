@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import CameraStatusBanner from "./CameraStatusBanner";
 import { SocketProvider } from "./SocketProvider";
+import { DEMO } from "./demo/config";
+import DemoBanner from "./demo/DemoBanner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <SocketProvider>
+          {DEMO ? <DemoBanner /> : null}
           <CameraStatusBanner />
           {children}
         </SocketProvider>

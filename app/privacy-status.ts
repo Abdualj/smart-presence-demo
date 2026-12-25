@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { BackendState, PrivacyStatus } from "./backend-contracts";
-import { BACKEND_URL } from "./backend-url";
+import { backendFetch } from "./backend-fetch";
 import { useSocket } from "./SocketProvider";
 
 const POLL_MS = 1000;
@@ -17,7 +17,7 @@ export function usePrivacyStatus() {
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch(`${BACKEND_URL}/api/privacy`, {
+      const response = await backendFetch("/api/privacy", {
         cache: "no-store",
       });
       if (!response.ok) throw new Error(String(response.status));
@@ -52,7 +52,7 @@ export function usePrivacyStatus() {
 }
 
 export async function declineFilming() {
-  const response = await fetch(`${BACKEND_URL}/api/privacy/decline`, {
+  const response = await backendFetch("/api/privacy/decline", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ source: "web" }),

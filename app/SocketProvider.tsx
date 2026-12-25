@@ -11,6 +11,8 @@ import {
 } from "react";
 import { io, type Socket } from "socket.io-client";
 import { BACKEND_URL } from "./backend-url";
+import { DEMO } from "./demo/config";
+import { getFakeBackend } from "./demo/fake-backend";
 import type { CurrentUser } from "./backend-contracts";
 import { clearSession, loadSession } from "./session";
 
@@ -24,11 +26,14 @@ const UserContext = createContext<{
 
 export function SocketProvider({ children }: { children: ReactNode }) {
   const [socket] = useState<Socket>(() =>
-    io(BACKEND_URL, {
-      autoConnect: true,
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-    }),
+    DEMO
+      ? // Demo: the backend runs in this tab; pages use it like a real socket
+        (getFakeBackend().createSocket() as unknown as Socket)
+      : io(BACKEND_URL, {
+          autoConnect: true,
+          reconnection: true,
+          reconnectionAttempts: Infinity,
+        }),
   );
 
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
